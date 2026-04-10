@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medical Inventory Management System — Malaysia</title>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --border: #e2e0d8;
+      --border-hover: #c8c6bc;
+      --text: #1a1916;
+      --text-muted: #6b6960;
+      --text-hint: #a8a59e;
+      --accent: #1a1916;
+      --success-bg: #eaf3de;
+      --success-text: #3b6d11;
+      --warning-bg: #faeeda;
+      --warning-text: #854f0b;
+      --danger-bg: #fcebeb;
+      --danger-text: #a32d2d;
+      --info-bg: #e6f1fb;
+      --info-text: #185fa5;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--text);
+      border-radius: 50%;
+    }
+
+    .header-sub {
+      font-size: 12px;
+      color: var(--text-hint);
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 2px;
+      background: var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      margin-bottom: 1.5rem;
+      width: fit-content;
+    }
+
+    .tab {
+      padding: 7px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text-muted);
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      transition: all 0.15s;
+    }
+
+    .tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .tab:hover:not(.active) {
+      color: var(--text);
+    }
+
+    .pane {
+      display: none;
+    }
+
+    .pane.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-hint);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.25rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+
+      .grid-2,
+      .grid-3,
+      .grid-4 {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .field[style*="grid-column"] {
+        grid-column: span 1 !important;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .field select,
+    .field input[type="text"],
+    .field input[type="number"] {
+      font-size: 14px;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s;
+      font-family: inherit;
+    }
+
+    .field select:focus,
+    .field input:focus {
+      border-color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: var(--bg);
+      border-color: var(--border-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      background: #333;
+    }
+
+    .btn-sm {
+      padding: 5px 12px;
+      font-size: 12px;
+    }
+
+    .btn-danger {
+      color: var(--danger-text);
+      border-color: #f7c1c1;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-bg);
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    .margin-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* SKU result */
+    .sku-result {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .sku-code {
+      font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--text);
+    }
+
+    .meta-pill {
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+    }
+
+    .meta-pill .k {
+      font-size: 11px;
+      color: var(--text-hint);
+    }
+
+    .meta-pill .v {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .barcode-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 1.25rem;
+    }
+
+    .barcode-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      max-width: 320px;
+      width: 100%;
+    }
+
+    .barcode-num {
+      font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: #333;
+    }
+
+    .barcode-desc {
+      font-size: 11px;
+      color: #666;
+      text-align: center;
+    }
+
+    .barcode-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .stat-card .k {
+      font-size: 11px;
+      color: var(--text-hint);
+      font-weight: 500;
+    }
+
+    .stat-card .v {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    /* Table */
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 180px;
+      font-size: 13px;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+    }
+
+    .search-input:focus {
+      border-color: var(--text);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-hint);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      background: var(--bg);
+    }
+
+    td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: var(--bg);
+    }
+
+    .mono {
+      font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .badge-ok {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge-low {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .badge-out {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .stock-input {
+      width: 64px;
+      font-size: 13px;
+      padding: 4px 7px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .stock-input:focus {
+      border-color: var(--text);
+    }
+
+    .empty-row td {
+      text-align: center;
+      padding: 2.5rem;
+      color: var(--text-hint);
+      font-size: 13px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.25rem 0;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 2.5rem 0;
+      margin-top: 1.5rem;
+    }
+
+    .footer span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-hint);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .footer img {
+      height: 22px;
+      filter: invert(1) opacity(0.5);
+      /* Turns white logo dark and mutes it */
+      transition: opacity 0.2s;
+    }
+
+    .footer img:hover {
+      filter: invert(1) opacity(0.8);
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">
+      <div class="logo-dot"></div>
+      Medical Inventory System
+    </div>
+    <div class="header-sub">Malaysia Healthcare · Pharmacy Management</div>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('generate')">Add Product</button>
+      <button class="tab" id="inv-tab" onclick="switchTab('inventory')">Inventory <span id="inv-count-badge"
+          style="color:#a8a59e; font-weight:400;"></span></button>
+    </div>
+
+    <!-- GENERATE TAB -->
+    <div class="pane active" id="pane-generate">
+
+      <div class="card">
+        <div class="card-title">Medical Product Details</div>
+        <div class="grid-3" style="margin-bottom:12px">
+          <div class="field">
+            <label>Category</label>
+            <select id="cat">
+              <option value="MED">Medicines</option>
+              <option value="DEV">Medical Devices</option>
+              <option value="CON">Consumables</option>
+              <option value="EQP">Equipment</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Product Type</label>
+            <select id="sub">
+              <option value="TAB">Tablet</option>
+              <option value="CAP">Capsule</option>
+              <option value="SYR">Syrup</option>
+              <option value="INJ">Injection</option>
+              <option value="CRM">Cream/Ointment</option>
+              <option value="DRP">Drops</option>
+            </select>
+            <input type="text" id="sub-other" placeholder="Specify other..." style="display:none; margin-top:6px;" />
+          </div>
+          <div class="field">
+            <label>Manufacturer Code</label>
+            <input id="brand" type="text" value="PFZ" maxlength="4" placeholder="e.g. PFZ, GSK"
+              style="text-transform:uppercase" />
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Dosage Form</label>
+            <select id="color">
+              <option value="TAB">Tablet</option>
+              <option value="CAP">Capsule</option>
+              <option value="LIQ">Liquid</option>
+              <option value="PWD">Powder</option>
+              <option value="CRM">Cream</option>
+              <option value="GEL">Gel</option>
+              <option value="SPR">Spray</option>
+              <option value="INH">Inhaler</option>
+              <option value="SUP">Suppository</option>
+              <option value="PCH">Patch</option>
+              <option value="SOL">Solution</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Strength/Quantity</label>
+            <select id="size">
+              <option value="5MG">5mg</option>
+              <option value="10MG">10mg</option>
+              <option value="25MG">25mg</option>
+              <option value="50MG">50mg</option>
+              <option value="100MG" selected>100mg</option>
+              <option value="250MG">250mg</option>
+              <option value="500MG">500mg</option>
+              <option value="1G">1g</option>
+              <option disabled>──── Liquid ────</option>
+              <option value="5ML">5ml</option>
+              <option value="10ML">10ml</option>
+              <option value="30ML">30ml</option>
+              <option value="60ML">60ml</option>
+              <option value="100ML">100ml</option>
+              <option value="120ML">120ml</option>
+              <option value="200ML">200ml</option>
+            </select>
+            <input type="text" id="size-input" placeholder="e.g. 500mg, 10ml..." style="display:none;" />
+          </div>
+          <div class="field">
+            <label>Barcode format</label>
+            <select id="fmt">
+              <option value="CODE128">Code 128 (recommended)</option>
+              <option value="EAN13">EAN-13</option>
+              <option value="CODE39">Code 39</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Pricing, Stock & Batch Info</div>
+        <div class="grid-2" style="margin-bottom:12px">
+          <div class="field">
+            <label>Product Name</label>
+            <input id="pname" type="text" placeholder="e.g. Paracetamol, Amoxicillin" />
+          </div>
+          <div class="field">
+            <label>Batch Number</label>
+            <input id="batch" type="text" placeholder="e.g. BT2024001" style="text-transform:uppercase" />
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Cost Price (MYR)</label>
+            <input id="cost" type="number" placeholder="0.00" min="0" step="0.01" />
+          </div>
+          <div class="field">
+            <label>Selling Price (MYR)</label>
+            <input id="price" type="number" placeholder="0.00" min="0" step="0.01" />
+          </div>
+          <div class="field">
+            <label>Initial Stock Qty</label>
+            <input id="stock" type="number" placeholder="0" min="0" step="1" value="100" />
+          </div>
+          <div class="field">
+            <label>Expiry Date</label>
+            <input id="expiry" type="date" />
+          </div>
+        </div>
+        <div class="action-row">
+          <button class="btn btn-primary" onclick="generate()">Generate SKU + Barcode</button>
+          <span class="margin-hint" id="margin-display"></span>
+        </div>
+      </div>
+
+      <div class="card" id="result-section" style="display:none">
+        <div class="card-title">Generated SKU</div>
+        <div class="sku-result">
+          <span class="sku-code" id="sku-text">–</span>
+          <button class="btn btn-sm" onclick="copySku()">Copy SKU</button>
+        </div>
+        <div class="grid-4" id="meta-grid" style="margin-bottom:0"></div>
+        <div class="barcode-container">
+          <div class="barcode-card">
+            <canvas id="barcode"></canvas>
+            <div class="barcode-num" id="barcode-num">–</div>
+            <div class="barcode-desc" id="product-label">–</div>
+            <div class="barcode-actions">
+              <button class="btn btn-sm" onclick="downloadBarcode()">Download PNG</button>
+              <button class="btn btn-sm" onclick="printBarcode()">Print label</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- INVENTORY TAB -->
+    <div class="pane" id="pane-inventory">
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="k">Total SKUs</div>
+          <div class="v" id="s-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="k">Total stock</div>
+          <div class="v" id="s-stock">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="k">Inventory value</div>
+          <div class="v" id="s-value">RM 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="k">Low / out of stock</div>
+          <div class="v" id="s-low">0</div>
+        </div>
+      </div>
+
+      <div class="card" id="category-summary-card" style="display:none; margin-bottom: 1.25rem;">
+        <div class="card-title">Category Summary</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Sold Qty</th>
+                <th>Balance Qty</th>
+                <th>Total Sales Value</th>
+              </tr>
+            </thead>
+            <tbody id="cat-summary-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <input class="search-input" id="search" type="text" placeholder="Search SKU, name, color…"
+            oninput="renderTable()" />
+          <button class="btn btn-sm" onclick="exportCSV()">Export CSV</button>
+          <button class="btn btn-sm btn-danger" onclick="clearAll()">Clear all</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Product</th>
+                <th>Batch</th>
+                <th>Dosage Form</th>
+                <th>Strength</th>
+                <th>Expiry</th>
+                <th>Cost</th>
+                <th>Price</th>
+                <th>Margin</th>
+                <th>Sold</th>
+                <th>Balance</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="inv-body">
+              <tr class="empty-row">
+                <td colspan="13">No items yet — add a medical product to get started</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      <span>Powered by</span>
+      <img src="https://www.retailetics.com/assets/img/Retailetics-White.png" alt="Retailetics">
+    </div>
+  </div>
+
+  <script>
+    let inventory = [];
+    let counter = 1;
+    let currentSku = '';
+    let currentBarcodeValue = '';
+    let currentItemData = null;
+
+    const catMap = { MED: 'Medicines', DEV: 'Medical Devices', CON: 'Consumables', EQP: 'Equipment' };
+    const subMap = {
+      TAB: 'Tablet', CAP: 'Capsule', SYR: 'Syrup', INJ: 'Injection', CRM: 'Cream/Ointment', DRP: 'Drops', INH: 'Inhaler', SPR: 'Spray', PWD: 'Powder', SUP: 'Suppository', PCH: 'Patch', SOL: 'Solution', SUS: 'Suspension', EMU: 'Emulsion', LOT: 'Lotion', GEL: 'Gel', OTH: 'Other',
+      GLV: 'Gloves', SYR_D: 'Syringe', NDL: 'Needle', CAT: 'Catheter', BND: 'Bandage', GSZ: 'Gauze', MSK: 'Mask', THM: 'Thermometer', BPM: 'BP Monitor', GLU: 'Glucometer', STH: 'Stethoscope', OXM: 'Oximeter', OTH_D: 'Other Device',
+      COT: 'Cotton', SWB: 'Swab', ALC: 'Alcohol Prep', PLT: 'Plaster', TPE: 'Tape', DRS_C: 'Dressing', ANT: 'Antiseptic', DSF: 'Disinfectant', OTH_C: 'Other Consumable',
+      WHC: 'Wheelchair', WLK: 'Walker', CRT: 'Crutches', BED: 'Hospital Bed', NBL: 'Nebulizer', SUC: 'Suction Machine', IVS: 'IV Stand', OTH_E: 'Other Equipment'
+    };
+    const colorMap = { TAB: 'Tablet', CAP: 'Capsule', LIQ: 'Liquid', PWD: 'Powder', CRM: 'Cream', GEL: 'Gel', SPR: 'Spray', INH: 'Inhaler', SUP: 'Suppository', PCH: 'Patch', SOL: 'Solution' };
+
+    const medicineOpts = ['TAB', 'CAP', 'SYR', 'INJ', 'CRM', 'DRP', 'INH', 'SPR', 'PWD', 'SUP', 'PCH', 'SOL', 'SUS', 'EMU', 'LOT', 'GEL', 'OTH'];
+    const deviceOpts = ['GLV', 'SYR_D', 'NDL', 'CAT', 'BND', 'GSZ', 'MSK', 'THM', 'BPM', 'GLU', 'STH', 'OXM', 'OTH_D'];
+    const consumableOpts = ['COT', 'SWB', 'ALC', 'PLT', 'TPE', 'DRS_C', 'ANT', 'DSF', 'OTH_C'];
+    const equipmentOpts = ['WHC', 'WLK', 'CRT', 'BED', 'NBL', 'SUC', 'IVS', 'OTH_E'];
+
+    function pad(n, len) { return String(n).padStart(len, '0'); }
+
+    function switchTab(t) {
+      document.querySelectorAll('.tab').forEach((el, i) => el.classList.toggle('active', ['generate', 'inventory'][i] === t));
+      document.querySelectorAll('.pane').forEach((el, i) => el.classList.toggle('active', ['pane-generate', 'pane-inventory'][i] === 'pane-' + t));
+      if (t === 'inventory') { renderTable(); updateSummary(); }
+    }
+
+    document.getElementById('cat').addEventListener('change', function () {
+      const cat = this.value;
+      const sub = document.getElementById('sub');
+      const sizeSelect = document.getElementById('size');
+      const sizeInput = document.getElementById('size-input');
+      const subOther = document.getElementById('sub-other');
+
+      let opts = medicineOpts;
+      if (cat === 'DEV') opts = deviceOpts;
+      else if (cat === 'CON') opts = consumableOpts;
+      else if (cat === 'EQP') opts = equipmentOpts;
+
+      sub.innerHTML = opts.map(o => `<option value="${o}">${subMap[o]}</option>`).join('');
+
+      // Handle strength/quantity input - allow custom for equipment
+      if (cat === 'EQP') {
+        sizeSelect.style.display = 'none';
+        sizeInput.style.display = 'block';
+      } else {
+        sizeSelect.style.display = 'block';
+        sizeInput.style.display = 'none';
+      }
+
+      // Reset sub-other
+      subOther.style.display = 'none';
+      subOther.value = '';
+    });
+
+    document.getElementById('sub').addEventListener('change', function () {
+      const subOther = document.getElementById('sub-other');
+      if (this.value === 'OTH') {
+        subOther.style.display = 'block';
+      } else {
+        subOther.style.display = 'none';
+      }
+    });
+
+    document.getElementById('price').addEventListener('input', updateMarginDisplay);
+    document.getElementById('cost').addEventListener('input', updateMarginDisplay);
+
+    function calcMargin(cost, price) {
+      if (!cost || !price || price <= 0) return null;
+      return ((price - cost) / price * 100).toFixed(1);
+    }
+
+    function updateMarginDisplay() {
+      const cost = parseFloat(document.getElementById('cost').value);
+      const price = parseFloat(document.getElementById('price').value);
+      const m = calcMargin(cost, price);
+      const el = document.getElementById('margin-display');
+      if (m !== null) {
+        const col = m >= 40 ? '#3b6d11' : m >= 20 ? '#854f0b' : '#a32d2d';
+        el.innerHTML = `Margin: <span style="color:${col}; font-weight:600">${m}%</span>`;
+      } else { el.textContent = ''; }
+    }
+
+    function generateEAN13(sku) {
+      let hash = 0;
+      for (let c of sku) hash = (hash * 31 + c.charCodeAt(0)) & 0x7FFFFFFF;
+      const base = pad(Math.abs(hash) % 1000000000000, 12);
+      let odd = 0, even = 0;
+      for (let i = 0; i < 12; i++) { if (i % 2 === 0) odd += parseInt(base[i]); else even += parseInt(base[i]); }
+      const check = (10 - ((odd + even * 3) % 10)) % 10;
+      return base + check;
+    }
+
+    function generate() {
+      const cat = document.getElementById('cat').value;
+      const baseSub = document.getElementById('sub').value;
+      let subLabel = subMap[baseSub];
+      if (baseSub === 'OTH' || baseSub === 'OTH_D' || baseSub === 'OTH_C' || baseSub === 'OTH_E') {
+        const otherVal = document.getElementById('sub-other').value.trim();
+        subLabel = otherVal || 'Others';
+      }
+
+      const brand = document.getElementById('brand').value.toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 4) || 'XXX';
+      const dosageForm = document.getElementById('color').value;
+      const strength = cat === 'EQP' ? (document.getElementById('size-input').value.trim() || 'N/A') : document.getElementById('size').value;
+      const fmt = document.getElementById('fmt').value;
+      const pname = document.getElementById('pname').value.trim() || `${subLabel} ${colorMap[dosageForm]}`;
+      const batch = document.getElementById('batch').value.toUpperCase().trim() || 'BATCH-' + pad(counter, 4);
+      const expiry = document.getElementById('expiry').value || '';
+      const cost = parseFloat(document.getElementById('cost').value) || 0;
+      const price = parseFloat(document.getElementById('price').value) || 0;
+      const stock = parseInt(document.getElementById('stock').value) || 0;
+
+      const seq = pad(counter++, 4);
+      const yr = String(new Date().getFullYear()).substring(2);
+      const sku = `${brand}-${cat}${baseSub}-${dosageForm}-${strength}-${yr}${seq}`;
+      currentSku = sku;
+
+      const barcodeValue = fmt === 'EAN13' ? generateEAN13(sku) : sku;
+      currentBarcodeValue = barcodeValue;
+
+      document.getElementById('sku-text').textContent = sku;
+      document.getElementById('result-section').style.display = 'block';
+
+      const m = calcMargin(cost, price);
+      const expiryDisplay = expiry ? new Date(expiry).toLocaleDateString('en-MY') : 'Not set';
+      document.getElementById('meta-grid').innerHTML = `
+      <div class="meta-pill"><div class="k">Category</div><div class="v">${catMap[cat]}</div></div>
+      <div class="meta-pill"><div class="k">Type</div><div class="v">${subLabel}</div></div>
+      <div class="meta-pill"><div class="k">Dosage Form</div><div class="v">${colorMap[dosageForm]}</div></div>
+      <div class="meta-pill"><div class="k">Strength</div><div class="v">${strength}</div></div>
+      <div class="meta-pill"><div class="k">Batch</div><div class="v">${batch}</div></div>
+      <div class="meta-pill"><div class="k">Expiry</div><div class="v">${expiryDisplay}</div></div>
+      <div class="meta-pill"><div class="k">Cost</div><div class="v">${cost ? 'RM ' + cost.toFixed(2) : '–'}</div></div>
+      <div class="meta-pill"><div class="k">Price</div><div class="v">${price ? 'RM ' + price.toFixed(2) : '–'}</div></div>
+      <div class="meta-pill"><div class="k">Margin</div><div class="v">${m !== null ? m + '%' : '–'}</div></div>
+      <div class="meta-pill"><div class="k">Stock</div><div class="v">${stock} units</div></div>
+    `;
+
+      document.getElementById('barcode-num').textContent = barcodeValue;
+      document.getElementById('product-label').textContent = `${pname} · ${strength} · RM ${price.toFixed(2)} · ${brand}`;
+
+      try {
+        JsBarcode('#barcode', barcodeValue, { format: fmt, width: 1, height: 60, displayValue: false, margin: 6, background: '#ffffff', lineColor: '#000000' });
+      } catch (e) {
+        JsBarcode('#barcode', sku.replace(/[^A-Z0-9\-]/gi, ''), { format: 'CODE128', width: 1, height: 60, displayValue: false, margin: 6, background: '#ffffff', lineColor: '#000000' });
+      }
+
+      const itemData = { sku, pname, cat: catMap[cat], sub: subLabel, subCode: baseSub, dosageForm: colorMap[dosageForm], strength, brand, batch, expiry, cost, price, stock, initialStock: stock, barcodeValue, fmt, yr, seq };
+      currentItemData = itemData;
+      inventory.push(itemData);
+      document.getElementById('inv-count-badge').textContent = `(${inventory.length})`;
+    }
+
+    function renderTable() {
+      const q = (document.getElementById('search').value || '').toLowerCase();
+      const filtered = inventory.filter(r =>
+        r.sku.toLowerCase().includes(q) || r.pname.toLowerCase().includes(q) ||
+        (r.dosageForm && r.dosageForm.toLowerCase().includes(q)) || r.sub.toLowerCase().includes(q) ||
+        (r.batch && r.batch.toLowerCase().includes(q))
+      );
+      const tbody = document.getElementById('inv-body');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="13">${inventory.length ? 'No results matching your search' : 'No items yet — add a medical product to get started'}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(r => {
+        const idx = inventory.indexOf(r);
+        const m = calcMargin(r.cost, r.price);
+        const st = r.stock === 0 ? 'badge-out' : r.stock <= 10 ? 'badge-low' : 'badge-ok';
+        const stLabel = r.stock === 0 ? 'Out of stock' : r.stock <= 10 ? 'Low stock' : 'In stock';
+        const sold = r.initialStock - r.stock;
+        const expiryDisplay = r.expiry ? new Date(r.expiry).toLocaleDateString('en-MY', {year: 'numeric', month: 'short', day: 'numeric'}) : '–';
+        return `<tr>
+        <td class="mono">${r.sku}</td>
+        <td>${r.pname}</td>
+        <td class="mono">${r.batch || '–'}</td>
+        <td>${r.dosageForm || '–'}</td>
+        <td>${r.strength || '–'}</td>
+        <td>${expiryDisplay}</td>
+        <td class="mono">${r.cost ? 'RM ' + r.cost.toFixed(2) : '–'}</td>
+        <td class="mono">${r.price ? 'RM ' + r.price.toFixed(2) : '–'}</td>
+        <td>${m !== null ? m + '%' : '–'}</td>
+        <td>${sold}</td>
+        <td><input class="stock-input" type="number" value="${r.stock}" min="0" step="1" onchange="updateStock(${idx}, this.value)"/></td>
+        <td><span class="badge ${st}">${stLabel}</span></td>
+        <td><button class="btn btn-sm btn-danger" onclick="removeItem(${idx})">Remove</button></td>
+      </tr>`;
+      }).join('');
+      updateSummary();
+    }
+
+    function updateStock(i, val) {
+      inventory[i].stock = parseInt(val) || 0;
+      renderTable();
+    }
+
+    function removeItem(i) {
+      inventory.splice(i, 1);
+      document.getElementById('inv-count-badge').textContent = inventory.length ? `(${inventory.length})` : '';
+      renderTable();
+    }
+
+    function clearAll() {
+      if (!inventory.length || !confirm('Clear all inventory items?')) return;
+      inventory = [];
+      document.getElementById('inv-count-badge').textContent = '';
+      renderTable();
+    }
+
+    function updateSummary() {
+      document.getElementById('s-total').textContent = inventory.length;
+      document.getElementById('s-stock').textContent = inventory.reduce((a, r) => a + r.stock, 0).toLocaleString();
+      document.getElementById('s-value').textContent = 'RM ' + inventory.reduce((a, r) => a + (r.price * r.stock), 0).toFixed(0);
+      document.getElementById('s-low').textContent = inventory.filter(r => r.stock <= 10).length;
+
+      const catCard = document.getElementById('category-summary-card');
+      if (inventory.length > 0) {
+        catCard.style.display = 'block';
+        const cats = {};
+        inventory.forEach(r => {
+          if (!cats[r.cat]) cats[r.cat] = { sold: 0, balance: 0, sales: 0 };
+          const sold = r.initialStock - r.stock;
+          cats[r.cat].sold += sold;
+          cats[r.cat].balance += r.stock;
+          cats[r.cat].sales += (sold * r.price);
+        });
+        document.getElementById('cat-summary-body').innerHTML = Object.keys(cats).map(k => {
+          const v = cats[k];
+          return `<tr><td>${k}</td><td>${v.sold}</td><td>${v.balance}</td><td>RM ${v.sales.toFixed(2)}</td></tr>`;
+        }).join('');
+      } else {
+        catCard.style.display = 'none';
+      }
+    }
+
+    function exportCSV() {
+      if (!inventory.length) { alert('No inventory to export yet.'); return; }
+      const headers = ['SKU', 'Product Name', 'Category', 'Sub-type', 'Manufacturer', 'Batch Number', 'Dosage Form', 'Strength', 'Expiry Date', 'Cost (MYR)', 'Price (MYR)', 'Margin %', 'Sold', 'Balance', 'Inventory Value (MYR)', 'Barcode Value', 'Barcode Format'];
+      const rows = inventory.map(r => {
+        const m = calcMargin(r.cost, r.price) || '';
+        const sold = r.initialStock - r.stock;
+        const expiryStr = r.expiry || '';
+        return [r.sku, r.pname, r.cat, r.sub, r.brand, r.batch || '', r.dosageForm || '', r.strength || '', expiryStr, r.cost.toFixed(2), r.price.toFixed(2), m, sold, r.stock, (r.price * r.stock).toFixed(2), r.barcodeValue, r.fmt];
+      });
+      const csv = [headers, ...rows].map(row => row.map(v => `"${v}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+      a.download = 'inventory_' + new Date().toISOString().split('T')[0] + '.csv';
+      a.click();
+    }
+
+    function copySku() {
+      navigator.clipboard.writeText(currentSku).catch(() => { });
+      const btn = event.target;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy SKU', 1500);
+    }
+
+    function downloadBarcode() {
+      const canvas = document.getElementById('barcode');
+      const a = document.createElement('a');
+      a.download = currentSku + '.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+
+    function printBarcode() {
+      const canvas = document.getElementById('barcode');
+      const img = canvas.toDataURL('image/png');
+      const data = currentItemData || {};
+
+      const name = data.pname || document.getElementById('product-label').textContent.split(' · ')[0];
+      const strength = data.strength || '';
+      const batch = data.batch || '';
+      const expiry = data.expiry ? new Date(data.expiry).toLocaleDateString('en-MY') : '';
+      const priceStr = data.price ? 'RM ' + data.price.toFixed(2) : '';
+      const num = data.barcodeValue || document.getElementById('barcode-num').textContent;
+
+      const w = window.open('', '_blank');
+      w.document.write(`<!DOCTYPE html><html><head><title>Medical Product Label</title>
+      <style>
+      body{text-align:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:20px;background:#fff;margin:0;}
+      .label-box { display:inline-block; padding:20px; border:1px dashed #ccc; border-radius:8px; min-width:240px;}
+      .name {font-size:15px; font-weight:600; margin-bottom:4px; color:#1a1916; text-transform:uppercase; letter-spacing:0.02em;}
+      .meta {font-size:13px; color:#6b6960; margin-bottom:8px;}
+      .price {font-size:20px; font-weight:700; margin-bottom:12px; color:#1a1916;}
+      img{display:block;margin:0 auto;}
+      .num{font-size:12px; font-family:'SF Mono','Fira Code','Courier New',monospace; letter-spacing:0.1em; margin-top:8px; color:#1a1916;}
+      </style></head>
+      <body>
+        <div class="label-box">
+          <div class="name">${name}</div>
+          ${strength ? `<div class="meta">Strength: ${strength}</div>` : ''}
+          ${batch ? `<div class="meta">Batch: ${batch}</div>` : ''}
+          ${expiry ? `<div class="meta">Expiry: ${expiry}</div>` : ''}
+          ${priceStr ? `<div class="price">${priceStr}</div>` : ''}
+          <img src="${img}"/>
+          <div class="num">${num}</div>
+        </div>
+        <script>window.onload=function(){window.print();setTimeout(()=>window.close(),500)}<\/script>
+      </body></html>`);
+      w.document.close();
+    }
+  </script>
+</body>
+
+</html>
